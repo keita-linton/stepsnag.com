@@ -1,10 +1,16 @@
 // Owner dashboard for stepsnag.com. Everything shown is written as text, never as markup.
 (function () {
+  if (window.top !== window.self) { document.documentElement.textContent = ''; return; }     // never usable inside another page
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var DAYS = 7;                                                                              // the saved code is forgotten after a week
+  function remember(k) { try { if (!k) return localStorage.removeItem('ss_dash'); var old = JSON.parse(localStorage.getItem('ss_dash') || 'null');
+    localStorage.setItem('ss_dash', JSON.stringify({ k: k, until: old && old.k === k ? old.until : Date.now() + DAYS * 864e5 })); } catch (e) {} }
+  function recall() { try { var o = JSON.parse(localStorage.getItem('ss_dash') || 'null'); if (o && o.k && o.until > Date.now()) return o.k; localStorage.removeItem('ss_dash'); } catch (e) { try { localStorage.removeItem('ss_dash'); } catch (x) {} } return ''; }
   var API = (local && new URLSearchParams(location.search).get('api')) || 'https://stepsnag.fly.dev/w/stats';
   var $ = function (id) { return document.getElementById(id); };
-  var range = '7d', key = '', timer = 0, seenLive = null, sound = false;
-  try { key = localStorage.getItem('ss_dash') || ''; range = localStorage.getItem('ss_range') || '7d'; } catch (e) {}
+  var stale = false, range = '7d', key = '', timer = 0, seenLive = null, sound = false;
+  key = recall();
+  try { range = localStorage.getItem('ss_range') || '7d'; } catch (e) {}
   function el(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
   function fill(id, nodes, empty) { var box = $(id); box.textContent = ''; if (!nodes.length) box.appendChild(el('li', empty || 'Nothing yet.', 'empty')); nodes.forEach(function (n) { box.appendChild(n); }); }
   function bars(id, rows, name) {
@@ -45,14 +51,14 @@
   function load() {
     return fetch(API + '?range=' + range, { headers: { 'X-Dash-Key': key }, cache: 'no-store' }).then(function (r) {
       return r.json().then(function (j) {
-        if (r.status === 401 || r.status === 429 || r.status === 503) { key = ''; try { localStorage.removeItem('ss_dash'); } catch (e) {} gate(j.error); return; }
-        $('gate').hidden = true; $('app').hidden = false; $('out').hidden = false; try { localStorage.setItem('ss_dash', key); } catch (e) {} draw(j);
+        if (r.status === 401 || r.status === 429 || r.status === 503) { key = ''; remember(''); gate(j.error); return; }
+        $('gate').hidden = true; $('app').hidden = false; $('out').hidden = false; if (!recall() && stale) { key = ''; gate('Enter your code again.'); return; } remember(key); stale = true; draw(j);
       });
     }).catch(function () { $('stamp').textContent = 'Couldn’t reach the server. Trying again…'; if ($('app').hidden) gate('Couldn’t reach the server.'); });
   }
   function start() { clearInterval(timer); document.querySelectorAll('[data-r]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.r === range); }); load(); timer = setInterval(function () { if (document.visibilityState === 'visible') load(); }, 15000); }
   $('gate').addEventListener('submit', function (e) { e.preventDefault(); key = $('key').value.trim(); $('key').value = ''; if (key) start(); });
-  $('out').addEventListener('click', function () { key = ''; try { localStorage.removeItem('ss_dash'); } catch (e) {} gate(); });
+  $('out').addEventListener('click', function () { key = ''; stale = false; remember(''); gate(); });
   $('sound').addEventListener('click', function () { sound = !sound; this.setAttribute('aria-pressed', sound); this.textContent = sound ? 'Sound on' : 'Sound off'; if (sound) chime(); });
   document.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { range = b.dataset.r; try { localStorage.setItem('ss_range', range); } catch (e) {} seenLive = null; start(); }); });
   if (key) start(); else gate();
