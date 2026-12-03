@@ -10,7 +10,6 @@
   box.classList.add('live');
 
   var still = matchMedia('(prefers-reduced-motion: reduce)');
-  var narrow = matchMedia('(max-width: 820px)');
   var phase = 0, last = 0, hovering = false, holding = false, onScreen = true, idle = 0, byUs = -1;
 
   function room() { return Math.max(0, box.scrollWidth - box.clientWidth); }
@@ -19,10 +18,16 @@
     var p = Math.acos(1 - 2 * Math.min(1, Math.max(0, ratio()))) / Math.PI;
     phase = phase > 1 ? 2 - p : p;
   }
+  function measure() {                                  // thumb size = how much of the row is on screen, on every screen size
+    var w = bar.clientWidth, total = box.scrollWidth, seen = box.clientWidth;
+    if (!w || !total) return;
+    bar.style.setProperty('--thumb', Math.round(Math.max(44, Math.min(w, w * seen / total))) + 'px');
+    paint();
+  }
   function paint() {
-    var r = ratio();
-    bar.value = Math.round(r * 1000);
-    bar.style.setProperty('--at', (r * 100).toFixed(1) + '%');
+    var r = ratio(), w = bar.clientWidth, t = parseFloat(bar.style.getPropertyValue('--thumb')) || 44;
+    bar.value = Math.round(r * 1000);                   // 0 = first device at the left edge, 1000 = last device at the right edge
+    bar.style.setProperty('--at', Math.round(t / 2 + r * (w - t)) + 'px');
   }
   function manual() {                                   // the visitor is steering: show the slider, rest the glide
     wrap.classList.add('on');
@@ -40,7 +45,7 @@
     var dt = last ? Math.min(100, now - last) : 0;
     last = now;
     if (!idle && !hovering && !holding && onScreen && !still.matches && room()) {
-      phase = (phase + dt / (narrow.matches ? 38000 : 45000)) % 2;       // out and back, easing at both ends
+      phase = (phase + dt / (room() / 0.06)) % 2;       // out and back, easing at both ends, same pace however many devices
       byUs = (1 - Math.cos(Math.PI * phase)) / 2 * room();
       box.scrollLeft = byUs;
     }
@@ -78,6 +83,10 @@
   });
   bar.addEventListener('input', function () { manual(); box.scrollLeft = bar.value / 1000 * room(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; }).observe(box);
-  paint();
+  measure();
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(measure); ro.observe(box); ro.observe(box.querySelector('.track')); }
+  addEventListener('resize', measure);
+  addEventListener('orientationchange', function () { setTimeout(measure, 300); });
+  addEventListener('load', measure);
   requestAnimationFrame(frame);
 })();
