@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>StepSnag Traffic</title>
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="dash">
+<header class="top"><div><a class="brand" href="/"><img src="/icon.png" width="34" height="34" alt=""><span>StepSnag Traffic</span></a><nav aria-label="Dashboard"><button id="sound" type="button" class="chip" aria-pressed="false">Sound off</button><button id="out" type="button" class="chip" hidden>Lock</button></nav></div></header>
+<main>
+<form id="gate" class="card gate" hidden><h1>Your traffic</h1><p class="muted">Enter your dashboard access code.</p><input id="key" type="password" autocomplete="current-password" aria-label="Access code" placeholder="Access code"><button class="btn primary">Open dashboard</button><p id="err" class="err" role="alert"></p></form>
+<div id="app" hidden>
+<div class="bar"><div class="ranges" role="group" aria-label="Time range"><button data-r="24h">24 hours</button><button data-r="7d">7 days</button><button data-r="30d">30 days</button><button data-r="all">All</button></div><p id="stamp" class="muted small" role="status"></p></div>
+<section class="kpis" id="kpis"></section>
+<section class="card wide"><h2>Live right now <span id="livecount" class="pill">0</span></h2><ul id="live" class="rows"></ul></section>
+<section class="card wide"><h2>Visits over time</h2><div id="chart" class="chart"></div><p class="legend muted small"><i class="a"></i>People <i class="b"></i>Page views</p></section>
+<section class="card wide"><h2>Visitor journey</h2><ul id="journey" class="bars"></ul></section>
+<div class="cols">
+<section class="card"><h2>Where visitors come from</h2><ul id="sources" class="bars"></ul></section>
+<section class="card"><h2>Most visited pages</h2><ul id="pages" class="bars"></ul></section>
+<section class="card"><h2>What people search for</h2><ul id="searches" class="bars"></ul></section>
+<section class="card"><h2>Buttons pressed</h2><ul id="buttons" class="bars"></ul></section>
+<section class="card"><h2>Places <small class="muted">from time zone</small></h2><ul id="places" class="bars"></ul></section>
+<section class="card"><h2>Languages</h2><ul id="languages" class="bars"></ul></section>
+<section class="card"><h2>Devices</h2><ul id="devices" class="bars"></ul></section>
+<section class="card"><h2>Systems</h2><ul id="systems" class="bars"></ul></section>
+<section class="card"><h2>Browsers and apps</h2><ul id="browsers" class="bars"></ul></section>
+<section class="card"><h2>Campaign links</h2><ul id="campaigns" class="bars"></ul><p class="muted small">Tag a link to count it, for example <code>stepsnag.com/?utm_source=tiktok&amp;utm_campaign=bio</code></p></section>
+<section class="card"><h2>Linking websites</h2><ul id="referrers" class="bars"></ul></section>
+<section class="card"><h2>Actions</h2><ul id="actions" class="bars"></ul></section>
+</div>
+<section class="card wide"><h2>Recent visitors</h2><div class="scroll"><table><thead><tr><th>When</th><th>Came from</th><th>First page</th><th>Place</th><th>Device</th><th>Pages</th><th>Time on site</th></tr></thead><tbody id="recent"></tbody></table></div></section>
+<p class="muted small note">How the numbers work: a person counts once per day. No cookies and no IP addresses are stored. Bots are counted separately. Visitors who ask not to be tracked aren't counted, and places come from the device's time zone, so they're approximate. AI crawlers that don't run scripts can't be seen here.</p>
+</div>
+</main>
+<script src="dashboard.js" defer></script>
+</body>
+</html>
